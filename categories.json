@@ -6,6 +6,12 @@
     "color": "#d97706"
   },
   {
+    "key": "snacks",
+    "label": "Закуски",
+    "emoji": "🥂",
+    "color": "#4f46e5"
+  },
+  {
     "key": "salads",
     "label": "Салаты",
     "emoji": "🥗",
