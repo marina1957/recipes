@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Книга рецептов Киры</title>
+<title>Книга рецептов Марины</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%A5%98</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -211,7 +211,7 @@
 
 <header class="hero" style="position:relative">
   <button class="gear-btn" id="gear-btn" title="Настройки редактирования">⚙️</button>
-  <h1>🥘 Книга рецептов Киры</h1>
+  <h1>🥘 Книга рецептов Марины</h1>
   <div class="search-wrap">
     <input id="search" type="text" placeholder="Поиск рецепта... например: курица, салат, рис, шоколад" />
     <span class="ico">🔍</span>
@@ -572,7 +572,7 @@ function detectRepo() {
   return { owner, repo };
 }
 
-const TOKEN_KEY = 'kira-recipes-pat';
+const TOKEN_KEY = 'marina-recipes-pat';
 function getToken() { return localStorage.getItem(TOKEN_KEY) || null; }
 function setToken(t) {
   if (t) localStorage.setItem(TOKEN_KEY, t);
