@@ -1,0 +1,92 @@
+[
+  {
+    "key": "breads",
+    "label": "Хлеб и выпечка",
+    "emoji": "🍞",
+    "color": "#d97706"
+  },
+  {
+    "key": "salads",
+    "label": "Салаты",
+    "emoji": "🥗",
+    "color": "#16a34a"
+  },
+  {
+    "key": "soups",
+    "label": "Супы",
+    "emoji": "🍲",
+    "color": "#dc2626"
+  },
+  {
+    "key": "rice",
+    "label": "Рис и крупы",
+    "emoji": "🍚",
+    "color": "#ca8a04"
+  },
+  {
+    "key": "chicken",
+    "label": "Курица",
+    "emoji": "🍗",
+    "color": "#ea580c"
+  },
+  {
+    "key": "meat",
+    "label": "Мясо",
+    "emoji": "🥩",
+    "color": "#b91c1c"
+  },
+  {
+    "key": "meatballs",
+    "label": "Котлеты и тефтели",
+    "emoji": "🍡",
+    "color": "#7f1d1d"
+  },
+  {
+    "key": "c_mw5v78rn",
+    "label": "Соусы к мясу",
+    "emoji": "🍝",
+    "color": "#0d9488"
+  },
+  {
+    "key": "fish",
+    "label": "Рыба",
+    "emoji": "🐟",
+    "color": "#0891b2"
+  },
+  {
+    "key": "pasta",
+    "label": "Паста и лапша",
+    "emoji": "🍝",
+    "color": "#c2410c"
+  },
+  {
+    "key": "c_mxe3c6pb",
+    "label": "Овощи",
+    "emoji": "🥦",
+    "color": "#0d9488"
+  },
+  {
+    "key": "eggs_dairy",
+    "label": "Запеканки",
+    "emoji": "🥧",
+    "color": "#facc15"
+  },
+  {
+    "key": "c_mw5smprc",
+    "label": "Утренние вкусности (и на выходные)",
+    "emoji": "🧇",
+    "color": "#a16207"
+  },
+  {
+    "key": "c_mw5v4uv9",
+    "label": "Сладкие намазки",
+    "emoji": "🍯",
+    "color": "#7e22ce"
+  },
+  {
+    "key": "desserts",
+    "label": "Торты и десерты",
+    "emoji": "🍰",
+    "color": "#db2777"
+  }
+]

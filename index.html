@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Книга рецептов Киры</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%A5%98</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #fff8f0; --bg-soft: #fef3e2; --card: #ffffff;
+    --ink: #1f2937; --ink-soft: #4b5563; --ink-faint: #9ca3af;
+    --accent: #c2410c; --accent-soft: #fed7aa; --border: #e5e7eb;
+    --ok: #16a34a; --err: #dc2626;
+    --shadow: 0 2px 6px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,0.15), 0 4px 10px rgba(0,0,0,0.08);
+  }
+  body {
+    margin: 0; font-family: -apple-system,system-ui,'Segoe UI',Helvetica,Arial,sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.55; min-height: 100vh;
+  }
+  header.hero {
+    background: linear-gradient(180deg,#ffefd6 0%,#fff8f0 100%);
+    border-bottom: 1px solid var(--border); padding: 28px 24px 18px; text-align: center;
+  }
+  header.hero h1 {
+    margin: 0 0 4px; font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; color: var(--accent);
+  }
+  .search-wrap { max-width: 720px; margin: 18px auto 0; position: relative; }
+  .search-wrap input {
+    width: 100%; padding: 12px 16px 12px 44px; font-size: 1rem; font-family: inherit;
+    border: 1.5px solid var(--border); border-radius: 12px; background: #fff; color: var(--ink);
+    box-shadow: var(--shadow); transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .search-wrap input:focus {
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(194,65,12,0.15);
+  }
+  .search-wrap .ico {
+    position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 1.05rem; color: var(--ink-faint); pointer-events: none;
+  }
+  .cats { max-width: 1200px; margin: 18px auto 0; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .cat-chip {
+    background: #fff; border: 1.5px solid var(--border); color: var(--ink-soft);
+    padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+    font-family: inherit; font-weight: 500; transition: all 0.15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .cat-chip:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+  .cat-chip.active { background: var(--accent); border-color: var(--accent); color: white; }
+  .cat-chip .count { background: rgba(0,0,0,0.08); color: inherit; padding: 0 7px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+  .cat-chip.active .count { background: rgba(255,255,255,0.25); }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+  .section-title { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 12px; border-bottom: 2px solid var(--accent-soft); padding-bottom: 6px; }
+  .section-title h2 { margin: 0; font-size: 1.35rem; color: var(--ink); }
+  .section-title .emoji { font-size: 1.35rem; }
+  .section-title .num { color: var(--ink-faint); font-size: 0.9rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; min-height: 100px; position: relative;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--accent-soft); }
+  .card .title { font-weight: 700; font-size: 1.05rem; color: var(--ink); line-height: 1.3; }
+  .card .meta { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--ink-faint); margin-top: auto; }
+  .card .src-badge { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-soft); border-radius: 999px; padding: 2px 10px; font-size: 0.78rem; color: var(--ink-soft); font-weight: 500; }
+  .card .has-content { color: #16a34a; font-size: 0.75rem; font-weight: 600; }
+  .card .has-img { font-size: 0.9rem; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100; display: none; align-items: flex-start; justify-content: center; padding: 4vh 16px; overflow-y: auto; animation: fadein 0.2s; }
+  .modal-bg.open { display: flex; }
+  @keyframes fadein { from { opacity: 0 } to { opacity: 1 } }
+  .modal { background: var(--card); max-width: 720px; width: 100%; border-radius: 16px; box-shadow: var(--shadow-lg); padding: 24px 28px 28px; position: relative; margin-bottom: 5vh; }
+  .modal .close { position: absolute; top: 12px; inset-inline-start: 14px; background: var(--bg-soft); border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 1.1rem; cursor: pointer; color: var(--ink-soft); transition: background 0.12s; }
+  .modal .close:hover { background: var(--accent-soft); color: var(--accent); }
+  .modal h2.recipe-title { margin: 0 0 4px; font-size: 1.55rem; color: var(--accent); padding-inline-start: 40px; line-height: 1.25; }
+  .modal .recipe-meta { display: flex; flex-wrap: wrap; gap: 10px; color: var(--ink-faint); font-size: 0.85rem; margin-bottom: 18px; }
+  .modal .recipe-meta .pill { background: var(--bg-soft); padding: 2px 10px; border-radius: 999px; }
+  .modal .external-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: white; text-decoration: none; padding: 10px 18px; border-radius: 10px; font-weight: 600; margin: 8px 8px 8px 0; transition: background 0.12s; }
+  .modal .external-btn:hover { background: #9a3208; }
+  .modal .external-btn.secondary { background: #fff; color: var(--accent); border: 1.5px solid var(--accent); }
+  .modal .images { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .modal .images img { max-width: 100%; max-height: 350px; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; }
+  .modal .recipe-body { font-size: 1rem; color: var(--ink); margin-top: 12px; line-height: 1.7; }
+  .modal .recipe-body p { margin: 0 0 12px; }
+  .modal .recipe-body .rcp-h4 { color: var(--accent); margin: 18px 0 6px; font-size: 1.05rem; }
+  .modal .recipe-body .rcp-hr { border: none; border-top: 1px dashed var(--border); margin: 16px 0; }
+  .modal .no-content { background: var(--bg-soft); border-left: 4px solid var(--accent); padding: 14px 18px; border-radius: 8px; color: var(--ink-soft); margin-top: 8px; }
+  .empty { text-align: center; padding: 60px 16px; color: var(--ink-faint); }
+  .empty .big { font-size: 3rem; margin-bottom: 8px; }
+  .loading { text-align: center; padding: 80px 16px; color: var(--ink-faint); font-size: 0.95rem; }
+
+  /* Editor: gear icon, lock state */
+  .gear-btn {
+    position: absolute; top: 14px; inset-inline-end: 14px;
+    background: white; border: 1px solid var(--border); border-radius: 999px;
+    width: 36px; height: 36px; cursor: pointer; font-size: 1.05rem;
+    color: var(--ink-soft); transition: all 0.12s; box-shadow: var(--shadow);
+  }
+  .gear-btn:hover { color: var(--accent); border-color: var(--accent-soft); }
+  .gear-btn.active { background: var(--ok); color: white; border-color: var(--ok); }
+
+  /* Edit pencil on cards — positioned at top-right so it doesn't overlap the title */
+  .card .edit-pencil {
+    position: absolute; top: 8px; inset-inline-end: 8px;
+    background: white; border: 1px solid var(--border); border-radius: 50%;
+    width: 28px; height: 28px; cursor: pointer; font-size: 0.85rem;
+    color: var(--ink-soft); display: none; align-items: center; justify-content: center;
+    z-index: 2; padding: 0; opacity: 0.7;
+  }
+  .edit-mode .card .edit-pencil { display: flex; }
+  .card:hover .edit-pencil { opacity: 1; }
+  .card .edit-pencil:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* "Add recipe" button per category */
+  .add-recipe-btn {
+    display: none; align-items: center; gap: 6px;
+    background: white; border: 1.5px dashed var(--accent-soft); color: var(--accent);
+    padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-size: 0.85rem; font-weight: 600;
+    margin-inline-start: 6px;
+  }
+  .edit-mode .add-recipe-btn { display: inline-flex; }
+  .add-recipe-btn:hover { background: var(--accent-soft); }
+
+  /* "Add category" chip + inline button next to the category select */
+  .cat-chip.add-cat { display: none; border-style: dashed; border-color: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .edit-mode .cat-chip.add-cat { display: inline-flex; }
+  .emoji-picker { border: 1.5px solid var(--border); border-radius: 10px; padding: 8px; margin-top: 8px; background: var(--bg-soft); }
+  .emoji-picker input { margin-bottom: 8px; }
+  .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; max-height: 190px; overflow-y: auto; }
+  .emoji-grid button {
+    font-size: 1.35rem; background: white; border: 1.5px solid transparent; border-radius: 8px;
+    height: 38px; cursor: pointer; padding: 0; line-height: 1;
+  }
+  .emoji-grid button:hover { border-color: var(--accent-soft); }
+  .emoji-grid button.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .emoji-grid .none { grid-column: 1 / -1; color: var(--ink-faint); font-size: 0.85rem; text-align: center; padding: 10px; }
+  .order-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .order-list li {
+    display: flex; align-items: center; gap: 10px; background: white;
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
+    cursor: grab; user-select: none; -webkit-user-select: none; position: relative;
+  }
+  .order-list li:hover { border-color: var(--accent-soft); }
+  .order-list li.dragging {
+    cursor: grabbing; z-index: 5; border-color: var(--accent); background: var(--bg-soft);
+    box-shadow: var(--shadow-lg);
+  }
+  .order-list .handle { color: var(--ink-faint); font-size: 1.1rem; touch-action: none; padding: 4px 2px; }
+  .order-list .o-label { flex: 1; font-weight: 600; }
+  .order-list .o-count { background: var(--bg-soft); color: var(--ink-soft); border-radius: 999px; padding: 0 8px; font-size: 0.8rem; font-weight: 600; }
+  .order-list .o-del {
+    width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid transparent;
+    background: transparent; cursor: pointer; font-size: 1rem; padding: 0;
+    margin-inline-start: 10px; opacity: 0.75;
+  }
+  .order-list .o-del:hover { border-color: var(--err); background: #fef2f2; opacity: 1; }
+  .order-list .o-del.locked { opacity: 0.25; }
+  .order-list .o-del.locked:hover { border-color: transparent; background: transparent; }
+  .order-note { font-size: 0.85rem; color: var(--err); margin-top: 10px; min-height: 1.2em; }
+  .select-row { display: flex; gap: 8px; }
+  .select-row select { flex: 1; }
+  .select-row .btn { white-space: nowrap; padding: 9px 12px; }
+
+  /* Form modal */
+  .form-row { margin: 0 0 14px; }
+  .form-row label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 4px; }
+  .form-row input, .form-row textarea, .form-row select {
+    width: 100%; padding: 9px 12px; font-size: 0.95rem; font-family: inherit;
+    border: 1.5px solid var(--border); border-radius: 8px; background: #fff; color: var(--ink);
+  }
+  .form-row input:focus, .form-row textarea:focus, .form-row select:focus {
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(194,65,12,0.12);
+  }
+  .form-row textarea { min-height: 200px; resize: vertical; line-height: 1.5; font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 0.88rem; }
+  .form-row .hint { font-size: 0.78rem; color: var(--ink-faint); margin-top: 4px; }
+  .form-actions { display: flex; gap: 8px; justify-content: flex-start; align-items: center; margin-top: 18px; flex-wrap: wrap; }
+  .btn {
+    padding: 9px 18px; border: 1.5px solid var(--border); background: white; color: var(--ink);
+    border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 0.92rem; font-weight: 600;
+    transition: all 0.12s;
+  }
+  .btn:hover { border-color: var(--ink-soft); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .btn.primary:hover { background: #9a3208; border-color: #9a3208; }
+  .btn.danger { background: white; color: var(--err); border-color: var(--err); margin-inline-start: auto; }
+  .btn.danger:hover { background: var(--err); color: white; }
+  .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; inset-inline-end: 24px; z-index: 200;
+    background: var(--ink); color: white; padding: 10px 18px; border-radius: 10px;
+    font-size: 0.9rem; box-shadow: var(--shadow-lg); opacity: 0; transition: opacity 0.25s, transform 0.25s;
+    transform: translateY(20px); pointer-events: none; max-width: 92vw;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.ok { background: var(--ok); }
+  .toast.err { background: var(--err); }
+
+  @media (max-width: 480px) {
+    header.hero h1 { font-size: 1.35rem; }
+    .grid { grid-template-columns: 1fr; }
+    .modal { padding: 20px 18px; }
+    .gear-btn { top: 10px; inset-inline-end: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero" style="position:relative">
+  <button class="gear-btn" id="gear-btn" title="Настройки редактирования">⚙️</button>
+  <h1>🥘 Книга рецептов Киры</h1>
+  <div class="search-wrap">
+    <input id="search" type="text" placeholder="Поиск рецепта... например: курица, салат, рис, шоколад" />
+    <span class="ico">🔍</span>
+  </div>
+</header>
+
+<div class="cats" id="cats"></div>
+
+<main id="content"><div class="loading">⏳ Загружаем рецепты…</div></main>
+
+<!-- Recipe view modal -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" id="modal"></div>
+</div>
+
+<!-- Auth (PAT entry) modal -->
+<div class="modal-bg" id="auth-bg">
+  <div class="modal" id="auth-modal" style="max-width:520px">
+    <button class="close" id="auth-close" title="Закрыть">✕</button>
+    <h2 class="recipe-title">🔐 Включить режим редактирования</h2>
+    <p style="color:var(--ink-soft);font-size:0.92rem;margin:6px 0 16px">
+      Чтобы редактировать рецепты, введите <strong>GitHub Personal Access Token</strong>.
+      Токен хранится только на вашем устройстве (localStorage) и не отправляется никуда, кроме самого GitHub.
+    </p>
+    <div class="form-row">
+      <label for="pat-input">Personal Access Token</label>
+      <input id="pat-input" type="password" placeholder="ghp_… или github_pat_…" autocomplete="off"/>
+      <div class="hint">
+        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Открыть страницу создания токена на GitHub ↗</a>
+        — выберите «Fine-grained token» с разрешением <strong>Contents: Read and write</strong> для репозитория <code id="repo-display"></code>.
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn primary" id="auth-save">Сохранить</button>
+      <button class="btn" id="auth-cancel">Отмена</button>
+      <button class="btn danger" id="auth-logout" style="display:none">Выйти</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit/Add recipe form modal -->
+<div class="modal-bg" id="form-bg">
+  <div class="modal" id="form-modal">
+    <button class="close" id="form-close" title="Закрыть">✕</button>
+    <h2 class="recipe-title" id="form-title">Редактирование рецепта</h2>
+    <div class="form-row">
+      <label for="f-title">Название</label>
+      <input id="f-title" type="text" placeholder="Название рецепта"/>
+    </div>
+    <div class="form-row">
+      <label for="f-cat">Категория</label>
+      <div class="select-row">
+        <select id="f-cat"></select>
+        <button type="button" class="btn" id="f-new-cat">+ Новая категория</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="f-url">Ссылка на источник (необязательно)</label>
+      <input id="f-url" type="url" placeholder="https://…"/>
+      <div class="hint">Название источника и значок определятся автоматически по адресу сайта. Для записанного рецепта оставьте поле пустым.</div>
+    </div>
+    <div class="form-row">
+      <label for="f-content">Текст рецепта</label>
+      <textarea id="f-content" placeholder="Ингредиенты, приготовление...&#10;&#10;Обычный текст превращается в абзацы, **звёздочки** – в жирный текст, ## в начале строки – в подзаголовок."></textarea>
+      <div class="hint">Формат: пустая строка = новый абзац · <code>**жирный**</code> · <code>## Заголовок</code> · <code>---</code> = разделительная линия</div>
+    </div>
+    <div class="form-actions">
+      <button class="btn primary" id="f-save">Сохранить</button>
+      <button class="btn" id="f-cancel">Отмена</button>
+      <button class="btn danger" id="f-delete" style="display:none">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<!-- New category modal -->
+<div class="modal-bg" id="cat-bg">
+  <div class="modal" style="max-width:440px">
+    <button class="close" id="cat-close" title="Закрыть">✕</button>
+    <h2 class="recipe-title">Новая категория</h2>
+    <div class="form-row">
+      <label for="c-label">Название категории</label>
+      <input id="c-label" type="text" placeholder="например: веганское"/>
+    </div>
+    <div class="form-row">
+      <label for="c-emoji">Эмодзи</label>
+      <input id="c-emoji" type="text" maxlength="8" placeholder="🌱" style="max-width:110px"/>
+      <div class="hint">Выберите из списка или введите сами. Необязательно, по умолчанию: 🍽️</div>
+      <div class="emoji-picker">
+        <input id="emoji-search" type="text" placeholder="🔍 Поиск эмодзи… например: сыр, овощи, cake"/>
+        <div class="emoji-grid" id="emoji-grid"></div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn primary" id="c-save">Сохранить</button>
+      <button class="btn" id="c-cancel">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reorder categories modal -->
+<div class="modal-bg" id="order-bg">
+  <div class="modal" style="max-width:480px">
+    <button class="close" id="order-close" title="Закрыть">✕</button>
+    <h2 class="recipe-title">Управление категориями</h2>
+    <p style="color:var(--ink-soft);font-size:0.9rem;margin:4px 0 14px">
+      Перетащите категорию, чтобы изменить порядок. 🗑 удаляет пустую категорию.
+      Ничего не сохраняется, пока вы не нажмёте <strong>Сохранить</strong> — «Отмена» вернёт всё как было.
+    </p>
+    <ul class="order-list" id="order-list"></ul>
+    <div class="order-note" id="order-note"></div>
+    <div class="form-actions">
+      <button class="btn primary" id="order-save">Сохранить</button>
+      <button class="btn" id="order-cancel">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Categories: defaults below; if categories.json exists in the repo it replaces them
+// (it's created automatically the first time a category is added from the site).
+const ALL_CAT = ["all", "Все", "🍽️", "#6b7280"];
+const DEFAULT_CATEGORIES = [["breads", "Хлеб и выпечка", "🍞", "#d97706"], ["salads", "Салаты", "🥗", "#16a34a"], ["soups", "Супы", "🍲", "#dc2626"], ["rice", "Рис и крупы", "🍚", "#ca8a04"], ["chicken", "Курица", "🍗", "#ea580c"], ["meat", "Мясо", "🥩", "#b91c1c"], ["meatballs", "Котлеты и тефтели", "🍡", "#7f1d1d"], ["fish", "Рыба", "🐟", "#0891b2"], ["pasta", "Паста и лапша", "🍝", "#c2410c"], ["eggs_dairy", "Запеканки", "🥧", "#facc15"], ["sauces", "Соусы и намазки", "🥄", "#9333ea"], ["desserts", "Торты и десерты", "🍰", "#db2777"], ["drinks", "Напитки", "☕", "#7c2d12"], ["other", "Разное", "✨", "#475569"]];
+let CATEGORIES = [ALL_CAT, ...DEFAULT_CATEGORIES];
+const NEW_CAT_COLORS = ["#0d9488", "#4f46e5", "#be123c", "#65a30d", "#0369a1", "#a16207", "#7e22ce"];
+
+function setCategories(list) {
+  CATEGORIES = [ALL_CAT, ...list.map(c => [c.key, c.label, c.emoji || '🍽️', c.color || '#475569'])];
+  populateCategoryDropdown();
+}
+function categoriesToJson() {
+  return CATEGORIES.filter(c => c[0] !== 'all')
+    .map(([key, label, emoji, color]) => ({ key, label, emoji, color }));
+}
+let RECIPES = [];
+let activeCat = 'all';
+let query = '';
+let modalOpen = null;
+
+// Load recipes.json (works on GitHub Pages and any http(s) host)
+async function loadRecipes() {
+  try {
+    // ?t=… bypasses GitHub Pages' CDN cache (which otherwise serves old files for ~10 minutes)
+    const bust = '?t=' + Date.now();
+    const [res, catRes] = await Promise.all([
+      fetch('recipes.json' + bust, { cache: 'no-store' }),
+      fetch('categories.json' + bust, { cache: 'no-store' }).catch(() => null),
+    ]);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    RECIPES = await res.json();
+    if (catRes && catRes.ok) {
+      try { setCategories(await catRes.json()); } catch (e) { console.warn('categories.json invalid', e); }
+    }
+    render();
+    // In edit mode, also read straight from the repo so changes show immediately,
+    // even before GitHub Pages finishes rebuilding the site (~1 minute after a save).
+    if (isEditMode()) {
+      try {
+        const [r, c] = await Promise.all([ghFetchFile('recipes.json'), ghFetchFile('categories.json', true)]);
+        RECIPES = r.json;
+        if (Array.isArray(c.json)) setCategories(c.json);
+        render();
+      } catch (e) { console.warn('fresh load from GitHub failed', e); }
+    }
+  } catch (err) {
+    document.getElementById('content').innerHTML =
+      `<div class="empty"><div class="big">⚠️</div>
+       <p>Не удалось загрузить рецепты.<br>
+       Проверьте, что сайт открыт через GitHub Pages (а не с диска).</p>
+       <p style="font-size:0.8rem">${err.message}</p></div>`;
+  }
+}
+
+function getFiltered() {
+  let recs = RECIPES.slice();
+  if (activeCat !== 'all') {
+    // Filter by primary category only. Recipes also carry a `cats` array of
+    // secondary tags, but matching against those made category chips show
+    // recipes whose main category was something else entirely (e.g. a
+    // meatball recipe tagged "meat" showing up under Meat), and the chip's
+    // count badge (which only ever counted primary `cat`) didn't match what
+    // was actually displayed. Keeping both consistent on primary `cat`.
+    recs = recs.filter(r => r.cat === activeCat);
+  }
+  if (query) {
+    // Drop word endings so "курица" also finds "курицу", "свекла" finds "свеклы" etc.
+    const words = query.toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean)
+      .map(w => w.length > 3 ? w.replace(/^(.{3,}?)[аеиоуыэюяйь]+$/, '$1') : w);
+    if (words.length) recs = recs.filter(r => { const s = r.s.replace(/ё/g, 'е'); return words.every(w => s.includes(w)); });
+  }
+  return recs;
+}
+
+function renderCats() {
+  const counts = {};
+  for (const r of RECIPES) counts[r.cat] = (counts[r.cat] || 0) + 1;
+  counts.all = RECIPES.length;
+  const el = document.getElementById('cats');
+  const parts = [];
+  for (const [key, label, emoji] of CATEGORIES) {
+    const c = counts[key] || 0;
+    // Empty categories are hidden for viewers but shown in edit mode so you can add to them
+    if (key !== 'all' && c === 0 && !isEditMode()) continue;
+    parts.push(
+      `<button class="cat-chip ${activeCat===key?'active':''}" data-cat="${key}">
+         <span>${emoji}</span><span>${label}</span><span class="count">${c}</span>
+       </button>`
+    );
+  }
+  parts.push(`<button class="cat-chip add-cat" id="add-cat-chip">+ Новая категория</button>`);
+  parts.push(`<button class="cat-chip add-cat" id="order-cat-chip">✎ Управление категориями</button>`);
+  el.innerHTML = parts.join('');
+  el.querySelectorAll('.cat-chip[data-cat]').forEach(btn => {
+    btn.addEventListener('click', () => { activeCat = btn.dataset.cat; render(); });
+  });
+  document.getElementById('add-cat-chip').addEventListener('click', () => openCatForm(false));
+  document.getElementById('order-cat-chip').addEventListener('click', openOrderForm);
+}
+
+function renderRecipes() {
+  const recs = getFiltered();
+  const content = document.getElementById('content');
+  if (recs.length === 0) {
+    content.innerHTML = `<div class="empty"><div class="big">🍽️</div><p>Рецепты не найдены. Попробуйте другой запрос или другую категорию.</p></div>`;
+    return;
+  }
+  let html = '';
+  if (activeCat === 'all' && !query) {
+    const byCat = {};
+    for (const r of recs) (byCat[r.cat] = byCat[r.cat] || []).push(r);
+    for (const [key, label, emoji] of CATEGORIES) {
+      if (key === 'all') continue;
+      const group = byCat[key] || [];
+      if (group.length === 0 && !isEditMode()) continue;
+      html += `<section>
+        <div class="section-title">
+          <span class="emoji">${emoji}</span><h2>${label}</h2><span class="num">(${group.length})</span>
+        </div>
+        <div class="grid">${group.map(cardHtml).join('')}</div>
+      </section>`;
+    }
+  } else {
+    html = `<div class="grid">${recs.map(cardHtml).join('')}</div>`;
+  }
+  content.innerHTML = html;
+  content.querySelectorAll('.card').forEach(c => {
+    c.addEventListener('click', () => openModal(parseInt(c.dataset.id, 10)));
+  });
+}
+
+function cardHtml(r) {
+  const hasContent = r.html && r.html.length > 50;
+  const hasImg = r.imgs && r.imgs.length > 0;
+  return `<div class="card" data-id="${r.id}">
+    <div class="title">${escapeHtml(r.title)}</div>
+    <div class="meta">
+      <span class="src-badge">${r.src.icon} ${r.src.label}</span>
+      ${hasImg ? '<span class="has-img" title="Есть фото">📷</span>' : ''}
+      ${hasContent ? '<span class="has-content">Полный рецепт</span>' : ''}
+    </div>
+  </div>`;
+}
+
+// Dates are stored as M/D/YY; show them as DD.MM.YYYY
+function fmtDate(d) {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2})$/.exec(d || '');
+  return m ? `${m[2].padStart(2, '0')}.${m[1].padStart(2, '0')}.20${m[3]}` : (d || '');
+}
+
+function escapeHtml(s) {
+  return (s||'').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"})[ch]);
+}
+
+function openModal(id) {
+  const r = RECIPES.find(x => x.id === id);
+  if (!r) return;
+  modalOpen = id;
+  const modal = document.getElementById('modal');
+
+  let imgHtml = '';
+  if (r.imgs && r.imgs.length) {
+    imgHtml = '<div class="images">' +
+      r.imgs.map(path => `<img src="${path}" alt="recipe photo" onclick="window.open(this.src, '_blank')"/>`).join('') +
+      '</div>';
+  }
+
+  let linksHtml = '';
+  if (r.urls && r.urls.length) {
+    linksHtml = r.urls.map((u, i) => {
+      const label = i === 0 ? `${r.src.icon} Открыть источник` : `Ещё одна ссылка ${i+1}`;
+      const cls = i === 0 ? 'external-btn' : 'external-btn secondary';
+      return `<a class="${cls}" href="${u}" target="_blank" rel="noopener">${label}</a>`;
+    }).join('');
+  }
+
+  let contentBlock = r.html;
+  if (!contentBlock || contentBlock.trim().length < 20) {
+    if (r.urls && r.urls.length) {
+      contentBlock = `<div class="no-content">📎 Рецепт находится по внешней ссылке. Нажмите кнопку выше, чтобы открыть источник.</div>`;
+    } else if (r.imgs && r.imgs.length) {
+      contentBlock = `<div class="no-content">📷 Рецепт на фото выше.</div>`;
+    } else {
+      contentBlock = `<div class="no-content">Подробностей нет.</div>`;
+    }
+  }
+
+  modal.innerHTML = `
+    <button class="close" id="close-modal" title="Закрыть">✕</button>
+    <h2 class="recipe-title">${escapeHtml(r.title)}</h2>
+    <div class="recipe-meta">
+      <span class="pill">${r.src.icon} ${r.src.label}</span>
+      <span class="pill">📅 ${escapeHtml(fmtDate(r.date))}</span>
+    </div>
+    ${linksHtml}
+    ${imgHtml}
+    <div class="recipe-body">${contentBlock}</div>
+  `;
+  document.getElementById('modal-bg').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('close-modal').addEventListener('click', closeModal);
+}
+
+function closeModal() {
+  modalOpen = null;
+  document.getElementById('modal-bg').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('modal-bg').addEventListener('click', (e) => {
+  if (e.target.id === 'modal-bg') closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modalOpen !== null) closeModal();
+});
+document.getElementById('search').addEventListener('input', (e) => {
+  query = e.target.value;
+  render();
+});
+
+function render() { renderCats(); renderRecipes(); }
+
+// ============================================================
+// EDITOR — GitHub API integration
+// ============================================================
+
+// Auto-detect owner/repo from current URL (works for username.github.io/repo/)
+function detectRepo() {
+  const host = location.hostname;
+  const segments = location.pathname.split('/').filter(Boolean);
+  let owner = null, repo = null;
+  if (host.endsWith('.github.io')) {
+    owner = host.split('.')[0];
+    repo = segments[0] || null;
+  }
+  // Fallback: localStorage override (in case auto-detect fails)
+  owner = localStorage.getItem('gh-owner') || owner;
+  repo = localStorage.getItem('gh-repo') || repo;
+  return { owner, repo };
+}
+
+const TOKEN_KEY = 'kira-recipes-pat';
+function getToken() { return localStorage.getItem(TOKEN_KEY) || null; }
+function setToken(t) {
+  if (t) localStorage.setItem(TOKEN_KEY, t);
+  else localStorage.removeItem(TOKEN_KEY);
+  applyAuthState();
+}
+function isEditMode() { return !!getToken(); }
+function applyAuthState() {
+  document.body.classList.toggle('edit-mode', isEditMode());
+  document.getElementById('gear-btn').classList.toggle('active', isEditMode());
+  document.getElementById('auth-logout').style.display = isEditMode() ? 'inline-flex' : 'none';
+}
+
+// Toast helper
+let toastTimer = null;
+function toast(msg, kind = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + kind;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast ' + kind; }, 3200);
+}
+
+// Base64 UTF-8 helpers (GitHub Contents API uses base64)
+function utf8ToB64(s) {
+  const bytes = new TextEncoder().encode(s);
+  // Build the binary string in chunks — String.fromCharCode.apply with the whole
+  // array blows the argument limit ("Maximum call stack size exceeded") once
+  // recipes.json grows past a few tens of KB.
+  const CHUNK = 0x8000;
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(bin);
+}
+function b64ToUtf8(s) {
+  // GitHub returns base64 with newlines
+  const clean = s.replace(/\n/g, '');
+  const bytes = Uint8Array.from(atob(clean), c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+// GitHub API: fetch a JSON file from the repo (returns { json, sha }).
+// With allowMissing, a 404 returns { json: null, sha: null } instead of throwing.
+async function ghFetchFile(path, allowMissing = false) {
+  const { owner, repo } = detectRepo();
+  if (!owner || !repo) throw new Error('не удаётся определить имя репозитория на GitHub');
+  const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+    headers: { 'Authorization': `Bearer ${getToken()}`, 'Accept': 'application/vnd.github+json' },
+    cache: 'no-store'
+  });
+  if (res.status === 404 && allowMissing) return { json: null, sha: null };
+  if (!res.ok) throw new Error('Ошибка GET:  ' + res.status);
+  const j = await res.json();
+  return { json: JSON.parse(b64ToUtf8(j.content)), sha: j.sha };
+}
+function ghFetchRecipesFile() { return ghFetchFile('recipes.json'); }
+function ghCommitRecipesFile(newJson, sha, message) { return ghCommitFile('recipes.json', newJson, sha, message); }
+
+// GitHub API: commit a JSON file (sha = null creates a new file)
+async function ghCommitFile(path, newJson, sha, message) {
+  const { owner, repo } = detectRepo();
+  const body = {
+    message: message || 'update ' + path,
+    content: utf8ToB64(JSON.stringify(newJson, null, 2)),
+  };
+  if (sha) body.sha = sha;
+  const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+    method: 'PUT',
+    headers: {
+      'Authorization': `Bearer ${getToken()}`,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error('Ошибка PUT:  ' + res.status + ' — ' + err.slice(0, 200));
+  }
+  return await res.json();
+}
+
+// Port of format_recipe_content: turn plain-text recipe into HTML
+function renderRecipeHtml(text) {
+  if (!text) return '';
+  let safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  safe = safe.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  safe = safe.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<strong>$2</strong>');
+  const lines = safe.split('\n').map(line => {
+    line = line.replace(/\s+$/, '').replace(/\s*&lt;This message was edited&gt;\s*$/, '');
+    const m = line.match(/^(#{1,6})\s+(.+)$/);
+    if (m) return `<h4 class="rcp-h4">${m[2]}</h4>`;
+    if (line.trim() === '---') return '<hr class="rcp-hr"/>';
+    return line;
+  });
+  return lines.join('\n').split(/\n\s*\n/).map(p => {
+    p = p.trim();
+    if (!p) return '';
+    if (p.startsWith('<h4') || p.startsWith('<hr')) return p;
+    return '<p>' + p.replace(/\n/g, '<br>') + '</p>';
+  }).filter(Boolean).join('\n');
+}
+
+// Detect source label/icon from URL
+function deriveSrc(url) {
+  if (!url) return { type: 'typed', label: 'Записанный рецепт', icon: '✍️' };
+  const u = url.toLowerCase();
+  if (/facebook\.com\/(reel|share\/r)/.test(u)) return { type: 'facebook', label: 'Видео Facebook', icon: '🎬' };
+  if (u.includes('instagram.com')) return { type: 'instagram', label: 'Видео Instagram', icon: '🎥' };
+  if (u.includes('tiktok.com')) return { type: 'tiktok', label: 'Видео TikTok', icon: '🎵' };
+  if (u.includes('youtube.com') || u.includes('youtu.be')) return { type: 'youtube', label: 'Видео YouTube', icon: '▶️' };
+  if (u.includes('share.google')) return { type: 'share', label: 'Ссылка', icon: '🔗' };
+  if (u.includes('10dakot.co.il')) return { type: 'site', label: '10 минут', icon: '🍳' };
+  if (u.includes('kerenagam.co.il')) return { type: 'site', label: 'Керен Агам', icon: '🍳' };
+  if (u.includes('ronyohananov.com')) return { type: 'site', label: 'Рони Йохананов', icon: '🍳' };
+  if (u.includes('mako.co.il')) return { type: 'site', label: 'Mako', icon: '🍳' };
+  if (u.includes('haaretz.co.il')) return { type: 'site', label: 'Гаарец', icon: '🍳' };
+  if (u.includes('foody.co.il')) return { type: 'site', label: 'Foody', icon: '🍳' };
+  if (u.includes('yummio.co.il')) return { type: 'site', label: 'Yummio', icon: '🍳' };
+  if (u.includes('aidells.com')) return { type: 'site', label: 'Aidells', icon: '🍳' };
+  return { type: 'site', label: 'Внешний сайт', icon: '🍳' };
+}
+
+// ===== Auth modal =====
+function openAuth() {
+  document.getElementById('auth-bg').classList.add('open');
+  const r = detectRepo();
+  document.getElementById('repo-display').textContent = (r.owner && r.repo) ? `${r.owner}/${r.repo}` : '(репозиторий не определён)';
+  document.getElementById('pat-input').value = '';
+  document.getElementById('pat-input').focus();
+}
+function closeAuth() {
+  document.getElementById('auth-bg').classList.remove('open');
+}
+document.getElementById('gear-btn').addEventListener('click', openAuth);
+document.getElementById('auth-close').addEventListener('click', closeAuth);
+document.getElementById('auth-cancel').addEventListener('click', closeAuth);
+document.getElementById('auth-bg').addEventListener('click', (e) => {
+  if (e.target.id === 'auth-bg') closeAuth();
+});
+document.getElementById('auth-save').addEventListener('click', () => {
+  const t = document.getElementById('pat-input').value.trim();
+  if (!t) { toast('Вставьте токен и нажмите «Сохранить»', 'err'); return; }
+  setToken(t);
+  closeAuth();
+  toast('Режим редактирования включён ✓', 'ok');
+  render();
+});
+document.getElementById('auth-logout').addEventListener('click', () => {
+  setToken(null);
+  closeAuth();
+  toast('Вы вышли из режима редактирования');
+  render();
+});
+
+// ===== Edit/Add form modal =====
+let formContext = null;  // { mode: 'edit'|'add', id?: number, cat?: string }
+
+function populateCategoryDropdown() {
+  const sel = document.getElementById('f-cat');
+  sel.innerHTML = '';
+  for (const [key, label, emoji] of CATEGORIES) {
+    if (key === 'all') continue;
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = `${emoji} ${label}`;
+    sel.appendChild(opt);
+  }
+}
+
+function openFormForEdit(id) {
+  if (!isEditMode()) { openAuth(); return; }
+  const r = RECIPES.find(x => x.id === id);
+  if (!r) return;
+  formContext = { mode: 'edit', id: id };
+  document.getElementById('form-title').textContent = 'Редактирование рецепта';
+  document.getElementById('f-title').value = r.title;
+  document.getElementById('f-cat').value = r.cat;
+  document.getElementById('f-url').value = (r.urls && r.urls[0]) || '';
+  // Editable text: derived from r.html or kept as-is if we have raw plain text
+  document.getElementById('f-content').value = r._raw || htmlBackToText(r.html);
+  document.getElementById('f-delete').style.display = 'inline-flex';
+  document.getElementById('form-bg').classList.add('open');
+  document.getElementById('f-title').focus();
+}
+
+function openFormForAdd(cat) {
+  if (!isEditMode()) { openAuth(); return; }
+  formContext = { mode: 'add', cat: cat };
+  document.getElementById('form-title').textContent = 'Новый рецепт';
+  document.getElementById('f-title').value = '';
+  const sel = document.getElementById('f-cat');
+  sel.value = cat || 'other';
+  if (!sel.value) sel.selectedIndex = 0;  // e.g. "other" was deleted
+  document.getElementById('f-url').value = '';
+  document.getElementById('f-content').value = '';
+  document.getElementById('f-delete').style.display = 'none';
+  document.getElementById('form-bg').classList.add('open');
+  document.getElementById('f-title').focus();
+}
+
+function closeForm() {
+  document.getElementById('form-bg').classList.remove('open');
+  formContext = null;
+}
+
+// Rough HTML→text conversion so editing existing recipes shows reasonable plain text
+function htmlBackToText(h) {
+  if (!h) return '';
+  let s = h;
+  s = s.replace(/<hr[^>]*\/?>/g, '\n---\n');
+  s = s.replace(/<h4[^>]*>(.*?)<\/h4>/g, '\n## $1\n');
+  s = s.replace(/<strong>(.*?)<\/strong>/g, '**$1**');
+  s = s.replace(/<br\s*\/?>/g, '\n');
+  s = s.replace(/<\/p>\s*<p[^>]*>/g, '\n\n');
+  s = s.replace(/<\/?p[^>]*>/g, '');
+  s = s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  return s.trim();
+}
+
+document.getElementById('form-close').addEventListener('click', closeForm);
+document.getElementById('f-cancel').addEventListener('click', closeForm);
+document.getElementById('form-bg').addEventListener('click', (e) => {
+  if (e.target.id === 'form-bg') closeForm();
+});
+
+document.getElementById('f-save').addEventListener('click', async () => {
+  if (!formContext) return;
+  const title = document.getElementById('f-title').value.trim();
+  const cat = document.getElementById('f-cat').value;
+  const url = document.getElementById('f-url').value.trim();
+  const content = document.getElementById('f-content').value;
+
+  if (!title) { toast('Укажите название', 'err'); return; }
+
+  const btn = document.getElementById('f-save');
+  btn.disabled = true; btn.textContent = '⏳ Сохраняем…';
+
+  try {
+    const { json: current, sha } = await ghFetchRecipesFile();
+
+    if (formContext.mode === 'edit') {
+      const i = current.findIndex(r => r.id === formContext.id);
+      if (i < 0) throw new Error('рецепт не найден — возможно, его уже удалили');
+      const existing = current[i];
+      const urls = url ? [url] : (existing.urls && existing.urls.filter(u => u !== url)) || [];
+      current[i] = {
+        ...existing,
+        title,
+        cat,
+        cats: [cat, ...(existing.cats || []).filter(c => c !== cat)],
+        urls: url ? [url] : [],
+        src: deriveSrc(url),
+        html: renderRecipeHtml(content),
+        _raw: content,
+        s: (title + ' ' + content).toLowerCase(),
+      };
+      await ghCommitRecipesFile(current, sha, `edit: ${title}`);
+    } else {
+      const maxId = current.reduce((m, r) => Math.max(m, r.id || 0), 0);
+      const today = new Date();
+      const dateStr = `${today.getMonth()+1}/${today.getDate()}/${String(today.getFullYear()).slice(2)}`;
+      const newRecipe = {
+        id: maxId + 1,
+        title,
+        date: dateStr,
+        cat,
+        cats: [cat],
+        src: deriveSrc(url),
+        urls: url ? [url] : [],
+        imgs: [],
+        html: renderRecipeHtml(content),
+        _raw: content,
+        s: (title + ' ' + content).toLowerCase(),
+      };
+      current.push(newRecipe);
+      await ghCommitRecipesFile(current, sha, `add: ${title}`);
+    }
+
+    toast(formContext.mode === 'edit' ? 'Сохранено ✓' : 'Добавлено ✓', 'ok');
+    closeForm();
+    // Use the just-saved data directly (avoids GitHub Pages CDN cache lag)
+    RECIPES = current;
+    render();
+  } catch (err) {
+    console.error(err);
+    toast('Ошибка: ' + err.message, 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Сохранить';
+  }
+});
+
+document.getElementById('f-delete').addEventListener('click', async () => {
+  if (!formContext || formContext.mode !== 'edit') return;
+  const r = RECIPES.find(x => x.id === formContext.id);
+  if (!r) return;
+  if (!confirm(`Удалить «${r.title}»?\nУдаление сохранится как коммит на GitHub, и рецепт можно будет восстановить оттуда.`)) return;
+
+  const btn = document.getElementById('f-delete');
+  btn.disabled = true; btn.textContent = '⏳';
+  try {
+    const { json: current, sha } = await ghFetchRecipesFile();
+    const filtered = current.filter(rec => rec.id !== formContext.id);
+    if (filtered.length === current.length) throw new Error('рецепта уже нет в файле');
+    await ghCommitRecipesFile(filtered, sha, `delete: ${r.title}`);
+    toast('Удалено ✓', 'ok');
+    closeForm();
+    RECIPES = filtered;
+    render();
+  } catch (err) {
+    console.error(err);
+    toast('Ошибка: ' + err.message, 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Удалить';
+  }
+});
+
+// ===== Emoji picker (food-focused, searchable in Russian and English) =====
+const EMOJIS = [
+['🍽️','тарелка блюдо общее plate meal'],['🥘','кастрюля рагу паэлья stew pot'],['🍲','суп кастрюля soup'],['🥣','миска каша гранола завтрак bowl cereal breakfast'],
+  ['🥗','салат зелёный salad'],['🥙','пита шаурма фалафель pita falafel'],['🧆','фалафель шарики falafel'],['🌯','тортилья буррито ролл wrap burrito'],['🌮','тако taco'],
+  ['🥪','бутерброд сэндвич sandwich'],['🍔','гамбургер бургер burger'],['🍕','пицца pizza'],['🌭','сосиска хот-дог hot dog'],['🍟','картошка фри жареное fries'],
+  ['🍞','хлеб bread'],['🥖','багет хлеб baguette bread'],['🥐','круассан выпечка croissant pastry'],['🥯','бейгл бублик bagel'],['🫓','лепёшка пита лаваш маца flatbread'],['🥨','крендель pretzel'],
+  ['🧇','вафля waffle'],['🥞','панкейки оладьи блины pancake'],['🍳','яичница яйцо кухня готовка egg cooking'],['🥚','яйцо egg'],['🧀','сыр cheese dairy'],['🥛','молоко молочное milk dairy'],['🧈','масло сливочное butter'],
+  ['🍗','курица ножка chicken'],['🍖','мясо кость meat'],['🥩','стейк мясо steak meat'],['🥓','бекон bacon'],['🍡','шпажка тефтели котлеты skewer'],['🍢','шашлык шпажка skewer'],
+  ['🐟','рыба fish'],['🐠','рыба fish'],['🍣','суши sushi'],['🍤','креветка темпура tempura shrimp'],['🦐','креветка морепродукты shrimp seafood'],['🦑','кальмар calamari'],['🦀','краб crab'],
+  ['🍝','паста спагетти макароны pasta spaghetti'],['🍜','лапша рамен суп noodles ramen'],['🍚','рис rice'],['🍛','карри рис curry'],['🍙','онигири рис onigiri'],['🥟','пельмени вареники димсам dumpling'],['🫕','фондю fondue'],
+  ['🥧','пирог запеканка киш pie quiche'],['🎂','торт день рождения birthday cake'],['🍰','торт кусок cake'],['🧁','капкейк маффин кекс cupcake muffin'],['🍪','печенье cookie'],
+  ['🍩','пончик донат donut'],['🍫','шоколад chocolate'],['🍬','конфета сладости candy'],['🍭','леденец lollipop'],['🍮','пудинг крем-брюле pudding flan'],['🍦','мороженое ice cream'],['🍨','мороженое десерт dessert'],['🍯','мёд honey'],
+  ['🍎','яблоко фрукт apple fruit'],['🍏','яблоко зелёное apple'],['🍐','груша pear'],['🍊','апельсин мандарин orange'],['🍋','лимон lemon'],['🍌','банан banana'],['🍉','арбуз watermelon'],
+  ['🍇','виноград grapes'],['🍓','клубника strawberry'],['🫐','черника голубика blueberry'],['🍒','вишня черешня cherry'],['🍑','персик peach'],['🥭','манго mango'],['🍍','ананас pineapple'],['🥥','кокос coconut'],['🥝','киви kiwi'],
+  ['🍅','помидор томат овощи tomato'],['🍆','баклажан eggplant'],['🥑','авокадо avocado'],['🥦','брокколи овощи broccoli'],['🥬','салат листья зелень lettuce greens'],['🥒','огурец cucumber'],['🌶️','перец острый чили chili spicy'],['🫑','перец болгарский pepper'],
+  ['🌽','кукуруза corn'],['🥕','морковь carrot'],['🧄','чеснок garlic'],['🧅','лук onion'],['🥔','картофель картошка potato'],['🍠','батат sweet potato'],['🍄','грибы mushroom'],['🫘','фасоль бобовые beans legumes'],['🥜','арахис орехи peanut nuts'],['🌰','каштан chestnut'],
+  ['🌱','веганское вегетарианское росток vegan vegetarian plant'],['🌿','зелень травы herbs'],['🧂','соль специи приправы salt spices'],['🫒','оливки маслины оливковое масло olive'],['🥫','консервы соус can sauce'],['🥄','ложка соус spoon sauce'],
+  ['☕','кофе напиток coffee drink'],['🍵','чай tea'],['🧃','сок juice'],['🥤','напиток drink'],['🧋','бабл-ти bubble tea'],['🍷','вино wine'],['🍺','пиво beer'],['🍸','коктейль cocktail'],['🥂','шампанское праздник cheers'],
+  ['🎉','праздник вечеринка party holiday'],['🕯️','свеча суббота шаббат shabbat candle'],['❤️','любимое избранное favorite love'],['⭐','звезда рекомендую star favorite'],['⏱️','быстро время quick fast'],['👶','дети малыш kids baby'],['🔥','огонь гриль мангал grill bbq'],['❄️','холодное заморозка frozen cold'],['✨','разное misc'],
+];
+
+function renderEmojiGrid() {
+  const q = document.getElementById('emoji-search').value.trim().toLowerCase().replace(/ё/g, 'е');
+  const current = document.getElementById('c-emoji').value.trim();
+  const list = q ? EMOJIS.filter(([, kw]) => kw.toLowerCase().replace(/ё/g, 'е').includes(q)) : EMOJIS;
+  const grid = document.getElementById('emoji-grid');
+  grid.innerHTML = list.length
+    ? list.map(([e, kw]) => `<button type="button" title="${kw.split(' ')[0]}" class="${e === current ? 'sel' : ''}">${e}</button>`).join('')
+    : `<div class="none">Не найдено — можно ввести эмодзи прямо в поле выше</div>`;
+  grid.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    document.getElementById('c-emoji').value = b.textContent;
+    renderEmojiGrid();
+  }));
+}
+document.getElementById('emoji-search').addEventListener('input', renderEmojiGrid);
+document.getElementById('c-emoji').addEventListener('input', renderEmojiGrid);
+
+// ===== New category modal =====
+let catReturnToForm = false;
+
+function openCatForm(fromRecipeForm) {
+  if (!isEditMode()) { openAuth(); return; }
+  catReturnToForm = !!fromRecipeForm;
+  document.getElementById('c-label').value = '';
+  document.getElementById('c-emoji').value = '';
+  document.getElementById('emoji-search').value = '';
+  renderEmojiGrid();
+  document.getElementById('cat-bg').classList.add('open');
+  document.getElementById('c-label').focus();
+}
+function closeCatForm() {
+  document.getElementById('cat-bg').classList.remove('open');
+}
+document.getElementById('f-new-cat').addEventListener('click', () => openCatForm(true));
+document.getElementById('cat-close').addEventListener('click', closeCatForm);
+document.getElementById('c-cancel').addEventListener('click', closeCatForm);
+document.getElementById('cat-bg').addEventListener('click', (e) => {
+  if (e.target.id === 'cat-bg') closeCatForm();
+});
+
+document.getElementById('c-save').addEventListener('click', async () => {
+  const label = document.getElementById('c-label').value.trim();
+  const emoji = document.getElementById('c-emoji').value.trim() || '🍽️';
+  if (!label) { toast('Укажите название категории', 'err'); return; }
+  if (CATEGORIES.some(c => c[1] === label)) { toast('Категория с таким названием уже есть', 'err'); return; }
+
+  const btn = document.getElementById('c-save');
+  btn.disabled = true; btn.textContent = '⏳ Сохраняем…';
+  try {
+    // Start from the repo's categories.json if it exists (it may be newer than ours),
+    // otherwise from the current list — the first save creates the file.
+    const { json: remote, sha } = await ghFetchFile('categories.json', true);
+    const list = Array.isArray(remote) ? remote : categoriesToJson();
+    if (list.some(c => c.label === label)) throw new Error('Категория с таким названием уже есть');
+    const key = 'c_' + Date.now().toString(36);
+    const color = NEW_CAT_COLORS[list.length % NEW_CAT_COLORS.length];
+    list.push({ key, label, emoji, color });
+    await ghCommitFile('categories.json', list, sha, `add category: ${label}`);
+
+    // Preserve the recipe form's current selection while the dropdown is rebuilt
+    const sel = document.getElementById('f-cat');
+    const prevSel = sel.value;
+    setCategories(list);
+    sel.value = catReturnToForm ? key : prevSel;
+
+    closeCatForm();
+    toast('Категория добавлена ✓', 'ok');
+    render();
+  } catch (err) {
+    console.error(err);
+    toast('Ошибка: ' + err.message, 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Сохранить';
+  }
+});
+
+// ===== Reorder categories =====
+let orderDraft = [];          // array of category keys in the draft order
+let orderDeleted = new Set(); // keys marked for deletion (applied only on save)
+
+function openOrderForm() {
+  if (!isEditMode()) { openAuth(); return; }
+  orderDraft = CATEGORIES.filter(c => c[0] !== 'all').map(c => c[0]);
+  orderDeleted = new Set();
+  renderOrderList();
+  document.getElementById('order-bg').classList.add('open');
+}
+function closeOrderForm() { document.getElementById('order-bg').classList.remove('open'); }
+
+function renderOrderList() {
+  const byKey = Object.fromEntries(CATEGORIES.map(c => [c[0], c]));
+  const ul = document.getElementById('order-list');
+  const counts = {};
+  for (const r of RECIPES) counts[r.cat] = (counts[r.cat] || 0) + 1;
+  ul.innerHTML = orderDraft.map(k => {
+    const [, label, emoji] = byKey[k];
+    const n = counts[k] || 0;
+    return `<li data-key="${k}">
+      <span class="handle">⠿</span><span>${emoji}</span>
+      <span class="o-label">${escapeHtml(label)}</span>
+      <span class="o-count">${n}</span>
+      <button type="button" class="o-del ${n ? 'locked' : ''}" data-n="${n}" title="Удалить">🗑</button>
+    </li>`;
+  }).join('');
+  ul.querySelectorAll('li').forEach(li => li.addEventListener('pointerdown', startOrderDrag));
+  ul.querySelectorAll('.o-del').forEach(b => b.addEventListener('click', () => {
+    const li = b.closest('li');
+    const n = parseInt(b.dataset.n, 10);
+    const label = li.querySelector('.o-label').textContent;
+    if (n > 0) {
+      toast(`В категории «${label}» есть рецепты (${n}) — сначала перенесите их в другую категорию`, 'err');
+      return;
+    }
+    orderDeleted.add(li.dataset.key);
+    orderDraft = orderDraft.filter(k => k !== li.dataset.key);
+    renderOrderList();
+  }));
+  const note = document.getElementById('order-note');
+  note.textContent = orderDeleted.size
+    ? `При сохранении будет удалено категорий: ${orderDeleted.size} («Отмена» вернёт их)`
+    : '';
+}
+
+// Drag & drop with pointer events (mouse anywhere on the row; touch via the ⠿ handle so the list can still scroll)
+let orderDrag = null;
+function startOrderDrag(e) {
+  if (e.button > 0) return;
+  if (e.target.closest('.o-del')) return;
+  if (e.pointerType !== 'mouse' && !e.target.closest('.handle')) return;
+  e.preventDefault();
+  const li = e.currentTarget;
+  li.setPointerCapture(e.pointerId);
+  li.classList.add('dragging');
+  orderDrag = { li, y: e.clientY, startY: e.clientY, baseTop: li.offsetTop, startScroll: document.getElementById('order-bg').scrollTop };
+  li.addEventListener('pointermove', onOrderDrag);
+  li.addEventListener('pointerup', endOrderDrag);
+  li.addEventListener('pointercancel', endOrderDrag);
+}
+function onOrderDrag(e) {
+  if (!orderDrag) return;
+  orderDrag.y = e.clientY;
+  orderDragUpdate();
+}
+function orderDragUpdate() {
+  const { li } = orderDrag;
+  const ul = li.parentNode;
+  const bg = document.getElementById('order-bg');
+  // Current visual center of the dragged row
+  const dy = orderDrag.y - orderDrag.startY + (bg.scrollTop - orderDrag.startScroll);
+  const center = orderDrag.baseTop + dy + li.offsetHeight / 2;
+  // Swap with neighbours while we've passed their midpoint
+  let moved = true;
+  while (moved) {
+    moved = false;
+    const prev = li.previousElementSibling, next = li.nextElementSibling;
+    if (next && center > next.offsetTop + next.offsetHeight / 2) { ul.insertBefore(next, li); moved = true; }
+    // Move the neighbour, never the dragged row itself (moving it would drop the pointer capture)
+    else if (prev && center < prev.offsetTop + prev.offsetHeight / 2) { ul.insertBefore(prev, li.nextSibling); moved = true; }
+  }
+  li.style.transform = `translateY(${orderDrag.baseTop + dy - li.offsetTop}px)`;
+}
+// While dragging, keep scrolling the window when the pointer rests near the top/bottom edge
+setInterval(() => {
+  if (!orderDrag) return;
+  const bg = document.getElementById('order-bg');
+  const before = bg.scrollTop;
+  if (orderDrag.y < 70) bg.scrollTop -= 10;
+  else if (orderDrag.y > window.innerHeight - 70) bg.scrollTop += 10;
+  if (bg.scrollTop !== before) orderDragUpdate();
+}, 16);
+function endOrderDrag() {
+  if (!orderDrag) return;
+  const { li } = orderDrag;
+  li.classList.remove('dragging');
+  li.style.transform = '';
+  li.removeEventListener('pointermove', onOrderDrag);
+  li.removeEventListener('pointerup', endOrderDrag);
+  li.removeEventListener('pointercancel', endOrderDrag);
+  orderDrag = null;
+  orderDraft = [...document.querySelectorAll('#order-list li')].map(x => x.dataset.key);
+}
+
+document.getElementById('order-close').addEventListener('click', closeOrderForm);
+document.getElementById('order-cancel').addEventListener('click', closeOrderForm);
+document.getElementById('order-bg').addEventListener('click', (e) => {
+  if (e.target.id === 'order-bg') closeOrderForm();
+});
+document.getElementById('order-save').addEventListener('click', async () => {
+  const btn = document.getElementById('order-save');
+  btn.disabled = true; btn.textContent = '⏳ Сохраняем…';
+  try {
+    const { json: remote, sha } = await ghFetchFile('categories.json', true);
+    const base = Array.isArray(remote) ? remote : categoriesToJson();
+    const rank = Object.fromEntries(orderDraft.map((k, i) => [k, i]));
+    // Categories added elsewhere in the meantime (not in our draft) keep their place at the end
+    const list = base
+      .filter(c => !orderDeleted.has(c.key))
+      .sort((a, b) => (rank[a.key] ?? 1e9) - (rank[b.key] ?? 1e9));
+    const msg = orderDeleted.size ? `categories: reorder + delete ${[...orderDeleted].join(', ')}` : 'reorder categories';
+    await ghCommitFile('categories.json', list, sha, msg);
+    const sel = document.getElementById('f-cat'); const prev = sel.value;
+    setCategories(list); sel.value = prev;
+    if (!sel.value) sel.selectedIndex = 0;
+    if (orderDeleted.has(activeCat)) activeCat = 'all';
+    closeOrderForm();
+    toast('Сохранено ✓', 'ok');
+    render();
+  } catch (err) {
+    console.error(err);
+    toast('Ошибка: ' + err.message, 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Сохранить';
+  }
+});
+
+// Hook edit pencils and add-buttons into the existing render flow
+const origCardHtml = cardHtml;
+cardHtml = function(r) {
+  const base = origCardHtml(r);
+  return base.replace('<div class="card"',
+    `<div class="card"`
+  ).replace(
+    /<\/div>\s*$/,
+    `<button class="edit-pencil" data-edit="${r.id}" title="Редактировать">✏️</button></div>`
+  );
+};
+
+const origRenderRecipes = renderRecipes;
+renderRecipes = function() {
+  origRenderRecipes();
+  // Attach edit-pencil handlers
+  document.querySelectorAll('.edit-pencil').forEach(p => {
+    p.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      openFormForEdit(parseInt(p.dataset.edit, 10));
+    });
+  });
+  // Inject "+ Добавить рецепт" buttons into each section title
+  document.querySelectorAll('.section-title').forEach((st, idx) => {
+    if (st.querySelector('.add-recipe-btn')) return;
+    const h2 = st.querySelector('h2');
+    if (!h2) return;
+    // Map header text back to category key
+    const label = h2.textContent.trim();
+    const found = CATEGORIES.find(c => c[1] === label);
+    if (!found || found[0] === 'all') return;
+    const btn = document.createElement('button');
+    btn.className = 'add-recipe-btn';
+    btn.textContent = '+ Добавить рецепт';
+    btn.addEventListener('click', () => openFormForAdd(found[0]));
+    st.appendChild(btn);
+  });
+  // If we're in a filtered/category view (not the grouped "all" view), add a single button at the top
+  if (activeCat !== 'all' || query) {
+    const content = document.getElementById('content');
+    if (!content.querySelector('.add-recipe-btn-flat')) {
+      const cat = (activeCat !== 'all') ? activeCat : null;
+      const btn = document.createElement('button');
+      btn.className = 'add-recipe-btn add-recipe-btn-flat';
+      btn.textContent = '+ Добавить рецепт';
+      btn.addEventListener('click', () => openFormForAdd(cat || 'other'));
+      btn.style.marginBottom = '14px';
+      content.insertBefore(btn, content.firstChild);
+    }
+  }
+};
+
+// Init
+populateCategoryDropdown();
+applyAuthState();
+loadRecipes();
+</script>
+</body>
+</html>
